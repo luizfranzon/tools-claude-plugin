@@ -1,0 +1,11 @@
+{
+  "name": "luizfranzon",
+  "owner": { "name": "luizfranzon" },
+  "plugins": [
+    {
+      "name": "luizfranzon",
+      "source": "./",
+      "description": "my personal claude code plugin :)"
+    }
+  ]
+}
