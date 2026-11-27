@@ -1,8 +1,11 @@
 {
   "mcpServers": {
     "luizfranzon": {
-      "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT:-.}/mcp/dist/index.js"]
+      "command": "sh",
+      "args": [
+        "-c",
+        "cd \"${CLAUDE_PLUGIN_ROOT}/mcp\" && { [ -f dist/index.js ] || { npm ci >&2 && npm run build >&2; }; } && exec node dist/index.js"
+      ]
     }
   }
 }
