@@ -1,9 +1,9 @@
 {
-  "name": "luizfranzon",
+  "name": "tools",
   "owner": { "name": "luizfranzon" },
   "plugins": [
     {
-      "name": "luizfranzon",
+      "name": "tools",
       "source": "./",
       "description": "my personal claude code plugin :)"
     }

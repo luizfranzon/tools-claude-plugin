@@ -15,7 +15,7 @@ export interface ToolCallLog {
   memory: { rssBytes: number; heapUsedDeltaBytes: number };
 }
 
-export const toolLogFile = process.env.MCP_LOG_FILE ?? join(homedir(), ".luizfranzon-mcp", "tools.jsonl");
+export const toolLogFile = process.env.MCP_LOG_FILE ?? join(homedir(), ".tools-mcp", "tools.jsonl");
 
 const MAX_LOGGED_CHARS = 2000;
 

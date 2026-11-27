@@ -5,7 +5,7 @@ import { randomUserAgent } from "./user-agent";
 
 export { randomUserAgent };
 
-export const browserProfileDir = process.env.MCP_BROWSER_PROFILE ?? join(homedir(), ".luizfranzon-mcp", "browser-profile");
+export const browserProfileDir = process.env.MCP_BROWSER_PROFILE ?? join(homedir(), ".tools-mcp", "browser-profile");
 
 let context: Promise<BrowserContext> | undefined;
 

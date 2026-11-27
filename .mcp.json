@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "luizfranzon": {
+    "tools-mcp": {
       "command": "sh",
       "args": [
         "-c",
