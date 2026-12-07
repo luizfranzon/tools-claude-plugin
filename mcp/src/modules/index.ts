@@ -1,6 +1,7 @@
 import type { Tool } from "../core/tool";
 import { androidEvalTool, androidScreenshotTool, androidWebViewsTool } from "./android/android.tools";
-import { chromeEvalTool, chromeStatusTool, chromeTabsTool } from "./chrome/chrome.tools";
+import { chromeEvalTool, chromeScreenshotTool, chromeStatusTool, chromeTabsTool } from "./chrome/chrome.tools";
+import { figmaExportImageTool } from "./figma/figma-export.tool";
 import { figmaExtractTool } from "./figma/figma.tool";
 import { pingTool } from "./ping/ping.tool";
 import { youtubeSubtitlesTool } from "./youtube/youtube.tool";
@@ -10,9 +11,11 @@ export const tools: Tool[] = [
   chromeStatusTool,
   chromeTabsTool,
   chromeEvalTool,
+  chromeScreenshotTool,
   androidWebViewsTool,
   androidEvalTool,
   androidScreenshotTool,
   figmaExtractTool,
+  figmaExportImageTool,
   youtubeSubtitlesTool,
 ];

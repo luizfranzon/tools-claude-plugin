@@ -35,11 +35,23 @@ function buildResult(ctx: PageContext, tree: RawNode): RawExtraction {
   };
 }
 
-export async function extractInPage(opts: ExtractOptions): Promise<RawExtraction> {
+async function findRoot(nodeId: string): Promise<{ error?: RawExtraction["error"]; f?: any; root?: any }> {
   const f = attempt(() => findPluginApi(globalThis));
   if (!f) return { error: "no-figma" };
-  const root = await withTimeout<any>(f.getNodeByIdAsync(opts.nodeId), ROOT_LOOKUP_TIMEOUT_MS);
+  const root = await withTimeout<any>(f.getNodeByIdAsync(nodeId), ROOT_LOOKUP_TIMEOUT_MS);
   if (isContainerOfFile(root)) return { error: "not-found" };
+  return { f, root };
+}
+
+export async function exportNodeInPage(opts: { nodeId: string; scale?: number }): Promise<RawExtraction> {
+  const { error, root } = await findRoot(opts.nodeId);
+  if (error) return { error };
+  return { image: await exportImage(root, opts.scale) };
+}
+
+export async function extractInPage(opts: ExtractOptions): Promise<RawExtraction> {
+  const { error, f, root } = await findRoot(opts.nodeId);
+  if (error) return { error };
 
   const ctx = createContext(f, root, opts);
   ctx.hooks.readLight = (node) => readLight(ctx, node);

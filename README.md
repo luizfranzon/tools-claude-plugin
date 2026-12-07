@@ -33,10 +33,12 @@ Ou `claude plugin marketplace update tools` no terminal. O Claude Code só baixa
 | Tool | O que faz |
 |------|-----------|
 | `chrome_status`, `chrome_tabs`, `chrome_eval` | Lista abas e executa JS no Chrome do usuário, via extensão |
+| `chrome_screenshot` | Screenshot da área visível de uma aba do Chrome |
 | `android_webviews` | Lista as WebViews depuráveis dos apps Android conectados via adb (o mesmo que o `chrome://inspect` mostra) |
 | `android_eval` | Executa JS na WebView de um app Android |
 | `android_screenshot` | Screenshot da tela do device onde o app está aberto |
 | `figma_extract` | Extrai um nó do Figma |
+| `figma_export_image` | Exporta um nó do Figma como PNG (na resposta ou em arquivo) |
 | `youtube_subtitles` | Legenda/transcrição de um vídeo do YouTube |
 
 ### Extensão do Chrome (tools `chrome_*`)

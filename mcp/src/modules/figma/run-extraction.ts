@@ -5,12 +5,15 @@ import type { ExtractOptions, RawExtraction } from "./page/types";
 
 const EXTRACT_TIMEOUT_MS = 120_000;
 
-const pageExpression = (opts: ExtractOptions): string =>
-  `(() => {\n${PAGE_SCRIPT}\nreturn FigmaPage.extractInPage(${JSON.stringify(opts)});\n})()`;
-
-export async function extractFromTab(tabId: number, opts: ExtractOptions): Promise<RawExtraction> {
-  return (await evaluate(tabId, pageExpression(opts), EXTRACT_TIMEOUT_MS)) as RawExtraction;
+async function runInPage(tabId: number, fn: "extractInPage" | "exportNodeInPage", opts: object): Promise<RawExtraction> {
+  const expression = `(() => {\n${PAGE_SCRIPT}\nreturn FigmaPage.${fn}(${JSON.stringify(opts)});\n})()`;
+  return (await evaluate(tabId, expression, EXTRACT_TIMEOUT_MS)) as RawExtraction;
 }
+
+export const extractFromTab = (tabId: number, opts: ExtractOptions) => runInPage(tabId, "extractInPage", opts);
+
+export const exportFromTab = (tabId: number, opts: { nodeId: string; scale?: number }) =>
+  runInPage(tabId, "exportNodeInPage", opts);
 
 export function assertExtracted(raw: RawExtraction, nodeId: string, fileKey: string): void {
   if (raw.error === "no-figma") {

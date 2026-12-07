@@ -9,8 +9,9 @@ function toBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-export async function exportImage(root: any): Promise<string> {
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(root.width, root.height));
+const fitScale = (node: any): number => Math.min(1, MAX_IMAGE_SIDE / Math.max(node.width, node.height));
+
+export async function exportImage(root: any, scale = fitScale(root)): Promise<string> {
   const bytes: Uint8Array = await root.exportAsync({ format: "PNG", constraint: { type: "SCALE", value: scale } });
   return toBase64(bytes);
 }

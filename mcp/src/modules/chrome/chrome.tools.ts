@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { defineTool } from "../../core/tool";
-import { evaluate, extensionStatus, listTabs } from "../../infrastructure/extension/bridge";
+import { defineTool, ToolResult } from "../../core/tool";
+import { cdp, evaluate, extensionStatus, listTabs } from "../../infrastructure/extension/bridge";
 
 export const chromeTabsTool = defineTool({
   name: "chrome_tabs",
@@ -19,6 +19,18 @@ export const chromeEvalTool = defineTool({
     expression: z.string().describe("Expressão JS, ex.: document.title ou (async () => { ... })()"),
   },
   execute: ({ tabId, expression }) => evaluate(tabId, expression),
+});
+
+export const chromeScreenshotTool = defineTool({
+  name: "chrome_screenshot",
+  description: "Tira um screenshot (PNG) da área visível de uma aba do Chrome do usuário (via extensão).",
+  input: {
+    tabId: z.number().int().describe("id da aba, obtido com chrome_tabs"),
+  },
+  async execute({ tabId }) {
+    const { data } = await cdp(tabId, "Page.captureScreenshot", { format: "png" });
+    return new ToolResult(`aba ${tabId}`, [{ data, mimeType: "image/png" }]);
+  },
 });
 
 export const chromeStatusTool = defineTool({
