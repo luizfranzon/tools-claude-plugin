@@ -43,7 +43,9 @@ Ou `claude plugin marketplace update tools` no terminal. O Claude Code só baixa
 
 ### Extensão do Chrome (tools `chrome_*`)
 
-Em `chrome://extensions`, ative o modo desenvolvedor, clique em "Carregar sem compactação" e escolha a pasta `chrome-extension/` do plugin (fica em `~/.claude/plugins/marketplaces/tools/chrome-extension`).
+Em `chrome://extensions`, ative o modo desenvolvedor, clique em "Carregar sem compactação" e escolha a pasta `chrome-extension/` do plugin (fica em `~/.claude/plugins/marketplaces/tools/chrome-extension`). Depois de atualizar o plugin, recarregue a extensão na mesma página.
+
+Várias sessões do Claude Code podem usar a extensão ao mesmo tempo: cada uma pega a primeira porta livre entre 17327 e 17336.
 
 ### Android (tools `android_*`)
 

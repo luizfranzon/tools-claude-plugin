@@ -6,6 +6,7 @@ import { describeStatus, EXPECTED_EXTENSION_VERSION, type ExtensionStatus } from
 
 export const extensionPort = Number(process.env.MCP_EXTENSION_PORT ?? 17327);
 
+const PORT_RANGE = 10;
 const CALL_TIMEOUT_MS = 30_000;
 const CONNECT_TIMEOUT_MS = 35_000;
 
@@ -24,16 +25,22 @@ const bridge = new BridgeServer(calls, reportHello);
 
 export const extensionStatus = (): ExtensionStatus => describeStatus(bridge.hasSocket, bridge.extensionVersion);
 
-export const startExtensionBridge = (port = extensionPort) => bridge.start(port);
+export async function startExtensionBridge(firstPort = extensionPort): Promise<number> {
+  for (let port = firstPort; port < firstPort + PORT_RANGE; port++) {
+    try {
+      return await bridge.start(port);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EADDRINUSE") throw error;
+    }
+  }
+  throw new AppError(`Portas ${firstPort}-${firstPort + PORT_RANGE - 1} da ponte do Chrome todas ocupadas.`);
+}
+
 export const stopExtensionBridge = () => bridge.stop();
 
 async function ensureListening(): Promise<void> {
   if (bridge.listening) return;
-  try {
-    await bridge.start(extensionPort);
-  } catch {
-    throw new AppError(`Porta ${extensionPort} da ponte do Chrome ocupada (outra sessão do Claude usando a extensão?).`);
-  }
+  await startExtensionBridge();
 }
 
 async function ensureConnected(): Promise<void> {

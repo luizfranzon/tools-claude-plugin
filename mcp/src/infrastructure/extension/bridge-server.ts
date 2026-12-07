@@ -49,8 +49,8 @@ export class BridgeServer {
     const server = new WebSocketServer({ host: "127.0.0.1", port, verifyClient: isExtensionOrigin });
     this.server = server;
     server.on("connection", (ws) => this.adopt(ws));
-    server.on("error", (error) => logger.error("Ponte da extensão do Chrome indisponível", error));
     await once(server, "listening");
+    server.on("error", (error) => logger.error("Ponte da extensão do Chrome indisponível", error));
     return (server.address() as AddressInfo).port;
   }
 
