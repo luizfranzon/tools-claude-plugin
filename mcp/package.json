@@ -12,7 +12,7 @@
     "pretypecheck": "npm run build:page",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run build:page",
-    "test": "tsx --test \"src/**/*.test.ts\"",
+    "test": "tsx --test \"src/**/*.test.ts\" \"../chrome-extension/*.test.js\"",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js"
   },
   "dependencies": {

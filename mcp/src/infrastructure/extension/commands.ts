@@ -9,6 +9,30 @@ export interface ChromeTab {
   title: string;
 }
 
+export interface CapturedBody {
+  text: string;
+  length: number;
+}
+
+export interface CapturedRequest {
+  id: number;
+  method: string;
+  url: string;
+  status?: number;
+  error?: string;
+  requestHeaders?: Record<string, string>;
+  responseHeaders?: Record<string, string>;
+  payload?: CapturedBody;
+  response?: CapturedBody;
+}
+
+export interface ConsoleMessage {
+  level: "error" | "warn" | "info";
+  text: string;
+  stack: string[];
+  count: number;
+}
+
 interface Evaluation {
   result: { objectId?: string; value?: unknown };
   exceptionDetails?: { text: string; exception?: { description?: string } };
@@ -20,6 +44,12 @@ export const cdp = (tabId: number, method: string, params?: object, timeoutMs?: 
   callExtension("cdp", { tabId, method, params }, timeoutMs) as Promise<any>;
 
 export const openTab = (url: string) => callExtension("openTab", { url }) as Promise<ChromeTab>;
+
+export const capturedRequests = (tabId: number, ids?: number[]) =>
+  callExtension("network", { tabId, ids }) as Promise<{ startedNow: boolean; requests: CapturedRequest[] }>;
+
+export const capturedConsole = (tabId: number) =>
+  callExtension("console", { tabId }) as Promise<{ startedNow: boolean; messages: ConsoleMessage[] }>;
 
 async function settleRemoteObject(tabId: number, evaluation: Evaluation, timeoutMs?: number): Promise<Evaluation> {
   if (evaluation.exceptionDetails || !evaluation.result.objectId) return evaluation;

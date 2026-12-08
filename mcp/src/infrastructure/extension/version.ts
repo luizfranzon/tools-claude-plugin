@@ -1,4 +1,4 @@
-export const EXPECTED_EXTENSION_VERSION = "0.2.0";
+export const EXPECTED_EXTENSION_VERSION = "0.3.0";
 
 export interface ExtensionStatus {
   connected: boolean;

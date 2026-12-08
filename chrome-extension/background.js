@@ -1,7 +1,10 @@
+import { createCapture } from "./capture.js";
+
 const PORTS = Array.from({ length: 10 }, (_, index) => 17327 + index);
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 
 const sockets = new Map();
+let capturing = false;
 
 const summarize = ({ id, windowId, active, url, title }) => ({ id, windowId, active, url, title });
 
@@ -23,12 +26,52 @@ async function attachDebugger(tabId) {
   }
 }
 
+const capture = createCapture({
+  attach: attachDebugger,
+  detach: (tabId) => chrome.debugger.detach({ tabId }).catch(() => {}),
+  send: (tabId, method, params) => chrome.debugger.sendCommand({ tabId }, method, params),
+});
+
+function watch(tabId) {
+  if (capturing) capture.ensure(tabId).catch(() => {});
+}
+
+async function startCapture() {
+  capturing = true;
+  const tabs = await chrome.tabs.query({});
+  tabs.forEach(({ id }) => watch(id));
+}
+
+function stopCaptureIfIdle() {
+  const connected = [...sockets.values()].some((ws) => ws.readyState === WebSocket.OPEN);
+  if (connected) return;
+  capturing = false;
+  capture.stop();
+}
+
+chrome.tabs.onCreated.addListener(({ id }) => watch(id));
+chrome.tabs.onUpdated.addListener((tabId, { status }) => {
+  if (status === "loading") watch(tabId);
+});
+chrome.tabs.onRemoved.addListener((tabId) => capture.drop(tabId));
+chrome.debugger.onEvent.addListener(({ tabId }, method, params) => capture.onEvent(tabId, method, params));
+chrome.debugger.onDetach.addListener(({ tabId }, reason) => {
+  capture.drop(tabId);
+  if (reason === "canceled_by_user") capturing = false;
+});
+
 async function cdp({ tabId, method, params }) {
-  await attachDebugger(tabId);
+  await capture.ensure(tabId);
   return chrome.debugger.sendCommand({ tabId }, method, params);
 }
 
-const handlers = { tabs: listTabs, openTab, cdp };
+const handlers = {
+  tabs: listTabs,
+  openTab,
+  cdp,
+  network: ({ tabId, ids }) => capture.network(tabId, ids),
+  console: ({ tabId }) => capture.console(tabId),
+};
 
 const send = (ws, payload) => ws.send(JSON.stringify(payload));
 
@@ -46,7 +89,11 @@ function connect(port) {
   if (sockets.get(port)?.readyState <= WebSocket.OPEN) return;
   const ws = new WebSocket(`ws://127.0.0.1:${port}`);
   sockets.set(port, ws);
-  ws.onopen = () => send(ws, { type: "hello", version: VERSION });
+  ws.onopen = () => {
+    send(ws, { type: "hello", version: VERSION });
+    startCapture();
+  };
+  ws.onclose = stopCaptureIfIdle;
   ws.onmessage = ({ data }) => dispatch(ws, JSON.parse(data));
 }
 
